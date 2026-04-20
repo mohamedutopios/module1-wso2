@@ -1,0 +1,74 @@
+openapi: 3.0.3
+info:
+  title: UtopiosBank Customers API
+  version: 1.0.0
+  description: |
+    API de gestion des clients et données KYC.
+    
+    **⚠️ DONNÉES SENSIBLES (PII/RGPD)**
+    Accès réservé aux applications avec le scope `read:customer-pii` + mTLS recommandé.
+  contact:
+    name: API Team - Data Protection Officer
+    email: dpo@utopiosbank.fr
+
+servers:
+  - url: http://customers-api:8080
+
+paths:
+  /customers:
+    get:
+      summary: Liste les clients
+      operationId: listCustomers
+      parameters:
+        - name: segment
+          in: query
+          schema:
+            type: string
+            enum: [RETAIL, PREMIUM, WEALTH, CORPORATE]
+      responses:
+        '200':
+          description: Liste
+
+  /customers/{customerId}:
+    get:
+      summary: Détail d'un client
+      operationId: getCustomer
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema:
+            type: string
+            example: "CUST-001"
+      responses:
+        '200':
+          description: Détail client
+
+  /customers/{customerId}/kyc:
+    get:
+      summary: Statut KYC du client
+      description: Données KYC (identité, niveau de risque, statut AML)
+      operationId: getKycStatus
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Statut KYC
+
+  /customers/by-email/{email}:
+    get:
+      summary: Recherche par email
+      operationId: getCustomerByEmail
+      parameters:
+        - name: email
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Client

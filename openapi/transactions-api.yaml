@@ -1,0 +1,83 @@
+openapi: 3.0.3
+info:
+  title: UtopiosBank Transactions API
+  version: 1.0.0
+  description: |
+    API des transactions et virements UtopiosBank.
+    
+    - GET : lecture historique (accessible partenaires Silver)
+    - POST /transfers : initiation paiement (Premium Gold + scope write:transfers)
+  contact:
+    name: API Team
+    email: api-team@utopiosbank.fr
+
+servers:
+  - url: http://transactions-api:8080
+
+paths:
+  /transactions:
+    get:
+      summary: Historique des transactions
+      operationId: listTransactions
+      parameters:
+        - name: iban
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        '200':
+          description: Historique
+
+  /transactions/{transactionId}:
+    get:
+      summary: Détail d'une transaction
+      operationId: getTransaction
+      parameters:
+        - name: transactionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Détail
+
+  /transactions/transfers:
+    post:
+      summary: Initier un virement SEPA
+      description: Requiert le scope `write:transfers`
+      operationId: initiateTransfer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fromIban, toIban, amount]
+              properties:
+                fromIban:
+                  type: string
+                  example: "FR7630006000011234567890189"
+                toIban:
+                  type: string
+                  example: "FR7611111111111111111111111"
+                toName:
+                  type: string
+                  example: "BÉNÉFICIAIRE SAS"
+                amount:
+                  type: number
+                  example: 150.00
+                currency:
+                  type: string
+                  example: "EUR"
+                description:
+                  type: string
+      responses:
+        '200':
+          description: Virement accepté

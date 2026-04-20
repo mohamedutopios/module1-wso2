@@ -1,0 +1,92 @@
+openapi: 3.0.3
+info:
+  title: UtopiosBank Accounts API
+  version: 1.0.0
+  description: |
+    API de gestion des comptes bancaires UtopiosBank.
+    
+    Cette API est exposée aux partenaires fintech et applications internes pour
+    consulter les comptes et soldes des clients.
+    
+    **Conformité** : DSP2, RGPD
+  contact:
+    name: API Team UtopiosBank
+    email: api-team@utopiosbank.fr
+
+servers:
+  - url: http://accounts-api:8080
+    description: Service interne (DNS Docker)
+
+paths:
+  /accounts:
+    get:
+      summary: Liste les comptes
+      description: Retourne tous les comptes, éventuellement filtrés par customerId
+      operationId: listAccounts
+      parameters:
+        - name: customerId
+          in: query
+          schema:
+            type: string
+            example: "CUST-001"
+      responses:
+        '200':
+          description: Liste des comptes
+
+  /accounts/{iban}:
+    get:
+      summary: Détail d'un compte
+      description: Retourne les informations détaillées d'un compte par son IBAN
+      operationId: getAccount
+      parameters:
+        - name: iban
+          in: path
+          required: true
+          schema:
+            type: string
+            example: "FR7630006000011234567890189"
+      responses:
+        '200':
+          description: Compte trouvé
+        '404':
+          description: Compte inconnu
+
+  /accounts/{iban}/balance:
+    get:
+      summary: Solde d'un compte
+      description: Retourne le solde et la devise, incluant le découvert autorisé
+      operationId: getBalance
+      parameters:
+        - name: iban
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Informations de solde
+
+  /accounts/{iban}/block:
+    post:
+      summary: Bloquer un compte
+      description: Bloque un compte (cas de fraude, décision administrative)
+      operationId: blockAccount
+      parameters:
+        - name: iban
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  example: "Soupçon de fraude"
+      responses:
+        '200':
+          description: Compte bloqué

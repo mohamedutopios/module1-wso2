@@ -1,0 +1,69 @@
+openapi: 3.0.3
+info:
+  title: UtopiosBank Notifications API
+  version: 1.0.0
+  description: |
+    API d'envoi de notifications multi-canal (EMAIL, SMS, PUSH).
+    
+    Utilisée pour alerter les clients d'événements sur leurs comptes.
+  contact:
+    name: CRM Team
+    email: crm@utopiosbank.fr
+
+servers:
+  - url: http://notifications-api:8080
+
+paths:
+  /notifications:
+    get:
+      summary: Liste des notifications
+      operationId: listNotifications
+      parameters:
+        - name: customerId
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Liste
+    post:
+      summary: Envoyer une notification
+      operationId: sendNotification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [customerId, subject, message]
+              properties:
+                customerId:
+                  type: string
+                channel:
+                  type: string
+                  enum: [EMAIL, SMS, PUSH]
+                  default: EMAIL
+                type:
+                  type: string
+                  enum: [TRANSACTION_ALERT, LOGIN_ALERT, DOCUMENT_EXPIRY, MARKETING, GENERIC]
+                subject:
+                  type: string
+                message:
+                  type: string
+      responses:
+        '200':
+          description: Notification créée
+
+  /notifications/{notificationId}:
+    get:
+      summary: Détail d'une notification
+      operationId: getNotification
+      parameters:
+        - name: notificationId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Notification

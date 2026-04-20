@@ -1,0 +1,65 @@
+openapi: 3.0.3
+info:
+  title: UtopiosBank Credit Scoring API
+  version: 1.0.0
+  description: |
+    API de scoring crédit et évaluation de dossiers de prêt.
+    
+    **⚠️ TRÈS CONFIDENTIEL**
+    Utilisation réservée aux équipes internes (crédit, risque).
+    Accès externe interdit.
+  contact:
+    name: Risk & Credit Team
+    email: risk-team@utopiosbank.fr
+
+servers:
+  - url: http://credit-scoring-api:8080
+
+paths:
+  /credit-scoring/score/{customerId}:
+    get:
+      summary: Score de crédit d'un client
+      description: Retourne le score (300-850), le rating et les facteurs
+      operationId: getScore
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Score calculé
+        '404':
+          description: Client inconnu
+
+  /credit-scoring/evaluate:
+    post:
+      summary: Évaluer un dossier de prêt
+      description: |
+        Simule l'évaluation d'une demande de prêt.
+        Retourne une décision (APPROVED, APPROVED_WITH_GUARANTEES, REJECTED)
+      operationId: evaluateLoan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [customerId, requestedAmount, termMonths]
+              properties:
+                customerId:
+                  type: string
+                  example: "CUST-001"
+                requestedAmount:
+                  type: number
+                  example: 25000
+                termMonths:
+                  type: integer
+                  example: 60
+                purpose:
+                  type: string
+                  example: "Travaux maison"
+      responses:
+        '200':
+          description: Décision de crédit
